@@ -1,0 +1,13 @@
+[Unit]
+Description=Obsidian inbox server
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=%h/ws/inbox-server
+ExecStart=/usr/bin/python3 %h/ws/inbox-server/server.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
