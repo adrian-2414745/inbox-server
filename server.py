@@ -52,9 +52,17 @@ textarea {{ min-height: 50vh; }}
 {message}
 <form method="post" action="/">
 <input name="title" placeholder="Title" required autofocus>
-<textarea name="content" placeholder="Content"></textarea>
-<button type="submit">Send</button>
+<textarea name="content" placeholder="Content" required></textarea>
+<button type="submit" disabled>Send</button>
 </form>
+<script>
+const form = document.querySelector("form");
+const button = form.querySelector("button");
+const update = () => {{ button.disabled = !form.title.value.trim() || !form.content.value.trim(); }};
+form.addEventListener("input", update);
+form.addEventListener("submit", () => {{ button.disabled = true; }});
+update();
+</script>
 </body>
 </html>
 """
@@ -141,6 +149,9 @@ class Handler(BaseHTTPRequestHandler):
         form = parse_qs(self.rfile.read(length).decode("utf-8"), keep_blank_values=True)
         title = form.get("title", [""])[0]
         content = form.get("content", [""])[0]
+        if not title.strip() or not content.strip():
+            self.send_html(400, PAGE.format(message='<p class="err">Title and content are required</p>'))
+            return
         try:
             name = create_note(title, content)
         except Exception as exc:
